@@ -15,8 +15,8 @@ must_gather_upload=${must_gather_upload:="/must-gather-upload"}
 CSP_FILENAME=${FILENAME_PREFIX}.tar.gz
 CSP_FILE="${must_gather_upload}/${CSP_FILENAME}"
 FTP_HOST=${host:-"sftp.access.redhat.com"}
-# Wrap bare IPv6 addresses in brackets for sftp/ssh compatibility
-if echo "${FTP_HOST}" | grep -qE '^[0-9a-fA-F:]+$'; then
+# Require at least two colons so hex-only hostnames such as db stay unbracketed.
+if printf '%s\n' "${FTP_HOST}" | grep -qE '^[0-9a-fA-F]*(:[0-9a-fA-F]*){2,}$'; then
   FTP_HOST="[${FTP_HOST}]"
 fi
 KNOWN_HOSTS_PATH="/tmp/must-gather-operator/.ssh/known_hosts"

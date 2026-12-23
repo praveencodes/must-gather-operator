@@ -15,6 +15,7 @@
 - Credentials never appear on process command lines. Validation uses the SSH library; the script uses `sshpass -e` and `SSHPASS`.
 - Validation error paths close the TCP connection or proxy response body and ignore `Close` errors so they do not mask the primary dial or CONNECT failure.
 - Host key checking is disabled on both paths (`InsecureIgnoreHostKey` / `StrictHostKeyChecking=no`, `#nosec G106`). The configured target defaults to `sftp.access.redhat.com`.
+- The uploader brackets bare hexadecimal IPv6 addresses when building the SFTP destination so the client can distinguish address colons from a remote path separator. The match requires at least two colons and leaves hostnames such as `db`, IPv4 addresses, and already bracketed IPv6 addresses unchanged. Direct and proxied uploads use the same destination format.
 - Validation retries at most `MaxSFTPValidationRetries` (3) and only on transient errors (deadline, cancel, net timeout). Auth failure, connection refused, and DNS errors fail immediately.
 - `classifySFTPError` maps dial/handshake failures to fixed user-facing messages. Detailed errors stay in operator logs, not CR status.
 - HTTP proxy: Go validation opens a CONNECT tunnel on raw TCP (default ports 3128/3129). The `https` proxy scheme only changes the default port; CONNECT itself is not TLS. The upload script uses `nc --proxy` for HTTP and `socat` plus `https-proxy-connect-util` for HTTPS.
